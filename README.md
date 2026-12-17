@@ -1,7 +1,6 @@
 # RMIMS — Raw Material Inventory Management System
 
 Sistem informasi persediaan bahan baku industri ban. Flask + Jinja2, MySQL 8, Bootstrap 5, Chart.js.
-Dokumen acuan: `Project_Specification_v1.1.md`.
 
 ## Fitur
 Master data (material, kategori, satuan, departemen, supplier, pengguna) · barang masuk (`PURCHASE`, `OPENING`) dan
