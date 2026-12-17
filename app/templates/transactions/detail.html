@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 m-0">{{ title }} {{ badge(status) }}</h1>
+  <div class="d-flex gap-2 no-print">
+    <a class="btn btn-outline-secondary" href="{{ back }}">&larr; Kembali</a>
+    {% if perms.edit %}<a class="btn btn-outline-primary" href="{{ url_for(kind ~ '.edit', id=id) }}">Ubah</a>{% endif %}
+    {% if perms.confirm %}<form method="post" action="{{ url_for(kind ~ '.confirm', id=id) }}" class="m-0"
+        onsubmit="return confirm('Konfirmasi transaksi ini? Stok akan berubah.')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary">Konfirmasi</button></form>{% endif %}
+    {% if perms.delete %}<form method="post" action="{{ url_for(kind ~ '.delete', id=id) }}" class="m-0"
+        onsubmit="return confirm('Hapus draft ini?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-danger">Hapus Draft</button></form>{% endif %}
+  </div>
+</div>
+<div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0">
+  {% for label, value in header + audit %}<dt class="col-sm-3">{{ label }}</dt><dd class="col-sm-9">{{ value }}</dd>{% endfor %}
+</dl></div></div>
+<div class="card shadow-sm mb-3"><div class="table-responsive"><table class="table mb-0">
+  <thead class="table-light"><tr><th>Material</th><th>Batch</th><th class="text-end">Jumlah</th><th>Satuan</th></tr></thead>
+  <tbody>{% for name, batch, qty, unit in lines %}<tr><td>{{ name }}</td><td>{{ batch }}</td><td class="text-end">{{ qty }}</td><td>{{ unit }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% if perms.cancel %}
+<div class="card border-danger no-print"><div class="card-body">
+  <h2 class="h6 text-danger">Batalkan transaksi</h2>
+  <form method="post" action="{{ url_for(kind ~ '.cancel', id=id) }}" class="row g-2"
+        onsubmit="return confirm('Batalkan transaksi ini? Tindakan tidak dapat diurungkan.')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-8"><input name="reason" class="form-control" maxlength="255" required placeholder="Alasan pembatalan (wajib)"></div>
+    <div class="col-auto"><button class="btn btn-danger">Batalkan</button></div>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}

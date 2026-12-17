@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "reports/_table.html" import table %}
+{% from "_macros.html" import pager %}
+{% block title %}{{ rep.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 m-0">{{ rep.title }}</h1>
+  <div class="d-flex gap-2 no-print">
+    <a class="btn btn-outline-secondary" href="{{ url_for('reports.index') }}">&larr; Laporan</a>
+    <a class="btn btn-outline-secondary" target="_blank" href="{{ url_for('reports.show', slug=slug, print=1, **args) }}">Cetak / PDF</a>
+    <a class="btn btn-success" href="{{ url_for('reports.show', slug=slug, export='xlsx', **args) }}">Export Excel</a>
+  </div>
+</div>
+<form method="get" class="row g-2 mb-3 no-print">
+  {% if 'period' in rep.filters %}
+  <div class="col-auto"><input type="date" class="form-control" name="date_from" value="{{ f.get('date_from', '') }}" title="Dari tanggal"></div>
+  <div class="col-auto"><input type="date" class="form-control" name="date_to" value="{{ f.get('date_to', '') }}" title="Sampai tanggal"></div>
+  {% endif %}
+  {% if 'category' in rep.filters %}<div class="col-auto"><select class="form-select" name="category"><option value="">Semua kategori</option>
+    {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if f.get('category')|string == c.id|string }}>{{ c.category_name }}</option>{% endfor %}</select></div>{% endif %}
+  {% if 'material' in rep.filters %}<div class="col-auto"><select class="form-select" name="material"><option value="">Semua material</option>
+    {% for m in materials %}<option value="{{ m.id }}" {{ 'selected' if f.get('material')|string == m.id|string }}>{{ m.material_code }} — {{ m.material_name }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="col-auto"><input class="form-control" name="q" value="{{ f.get('q', '') }}" placeholder="Cari data"></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Terapkan</button>
+    <a class="btn btn-link" href="{{ url_for('reports.show', slug=slug) }}">Reset</a></div>
+</form>
+<p class="small text-muted">{{ info|join(' · ') }}</p>
+<div class="card shadow-sm"><div class="table-responsive">{{ table(rep.cols, rows) }}</div></div>
+<div class="small text-muted mt-2">Total {{ pag.total }} baris</div>{{ pager(pag) }}
+{% endblock %}

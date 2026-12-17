@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ title }}</h1>
+<div class="card shadow-sm" style="max-width:640px"><div class="card-body p-4">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {% for f in form if f.type not in ('CSRFTokenField', 'HiddenField') %}{{ field(f, f.name in readonly) }}{% endfor %}
+    <button class="btn btn-primary">Simpan</button>
+    <a class="btn btn-outline-secondary" href="{{ back }}">Batal</a>
+    {% if extra_link %}<a class="btn btn-link" href="{{ extra_link[0] }}">{{ extra_link[1] }}</a>{% endif %}
+  </form>
+</div></div>
+{% endblock %}

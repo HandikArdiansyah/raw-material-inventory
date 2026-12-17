@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}403{% endblock %}
+{% set body %}
+<div class="text-center py-5"><div class="display-4 fw-bold">403</div>
+<h1 class="h4">Akses ditolak</h1><p class="text-muted">Anda tidak memiliki izin untuk membuka halaman ini.</p>
+<a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Kembali ke Dashboard</a></div>
+{% endset %}
+{% block content %}{{ body }}{% endblock %}
+{% block public %}{{ body }}{% endblock %}

@@ -1,0 +1,9 @@
+{% macro table(cols, rows) %}
+<table class="table table-sm table-hover align-middle mb-0">
+  <thead class="table-light"><tr>{% for name, kind in cols %}<th{% if kind == 'num' %} class="text-end"{% endif %}>{{ name }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in rows %}<tr>{% for c in r %}<td{% if cols[loop.index0][1] == 'num' %} class="text-end"{% endif %}>{{ c }}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ cols|length }}" class="text-center text-muted py-4">Tidak ada data untuk filter ini.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endmacro %}

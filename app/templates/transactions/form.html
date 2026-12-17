@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ title }}{% endblock %}
+{% macro line_row(line=None) %}
+<tr>
+  <td><select name="material_id" class="form-select form-select-sm">
+    <option value="">— pilih material —</option>
+    {% for o in options %}<option value="{{ o.id }}" data-unit="{{ o.unit }}" data-stock="{{ o.stock }}"
+      {{ 'selected' if line and line.material_id == o.id }}>{{ o.label }}</option>{% endfor %}
+  </select></td>
+  <td><input name="batch_number" class="form-control form-control-sm" maxlength="100" value="{{ line.batch_number if line }}"></td>
+  <td><input name="quantity" type="number" step="0.01" min="0.01" class="form-control form-control-sm text-end" value="{{ line.quantity if line }}"></td>
+  <td class="unit text-muted"></td>
+  {% if show_stock %}<td class="stock text-end text-muted"></td>{% endif %}
+  <td><button type="button" class="btn btn-sm btn-outline-danger rm" title="Hapus baris">&times;</button></td>
+</tr>
+{% endmacro %}
+{% block content %}
+<h1 class="h4 mb-3">{{ title }}</h1>
+{% if line_errors %}<div class="alert alert-danger"><ul class="mb-0">{% for e in line_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="card shadow-sm mb-3"><div class="card-body row">
+    {% for name in header_fields %}<div class="col-md-6">{{ field(form[name]) }}</div>{% endfor %}
+  </div></div>
+  <div class="card shadow-sm mb-3"><div class="card-body">
+    <h2 class="h6">Detail material</h2>
+    <div class="table-responsive"><table class="table table-sm align-middle" id="lines">
+      <thead><tr><th style="min-width:260px">Material</th><th>Batch / lot (opsional)</th><th style="width:140px">Jumlah</th>
+        <th>Satuan</th>{% if show_stock %}<th class="text-end">Stok tersedia</th>{% endif %}<th></th></tr></thead>
+      <tbody>{% for l in lines %}{{ line_row(l) }}{% endfor %}</tbody>
+    </table></div>
+    <button type="button" id="add-row" class="btn btn-sm btn-outline-primary">+ Tambah baris</button>
+  </div></div>
+  <button name="action" value="draft" class="btn btn-secondary">Simpan Draft</button>
+  <button name="action" value="confirm" class="btn btn-primary"
+          onclick="return confirm('Simpan dan konfirmasi? Stok akan langsung berubah.')">Simpan &amp; Konfirmasi</button>
+  <a class="btn btn-outline-secondary" href="{{ back }}">Batal</a>
+</form>
+<template id="row-tpl">{{ line_row() }}</template>
+<script>
+(function () {
+  const body = document.querySelector('#lines tbody');
+  const sync = tr => {
+    const o = tr.querySelector('select').selectedOptions[0];
+    tr.querySelector('.unit').textContent = (o && o.dataset.unit) || '';
+    const s = tr.querySelector('.stock'); if (s) s.textContent = (o && o.dataset.stock) || '';
+  };
+  const add = () => { body.appendChild(document.getElementById('row-tpl').content.cloneNode(true)); };
+  document.getElementById('add-row').onclick = add;
+  body.addEventListener('change', e => { if (e.target.matches('select')) sync(e.target.closest('tr')); });
+  body.addEventListener('click', e => { if (e.target.closest('.rm')) e.target.closest('tr').remove(); });
+  if (!body.children.length) add();
+  body.querySelectorAll('tr').forEach(sync);
+})();
+</script>
+{% endblock %}

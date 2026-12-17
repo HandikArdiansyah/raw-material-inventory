@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% macro card(title, value, sub=None) %}
+<div class="col-sm-6 col-xl-4"><div class="card shadow-sm h-100 border-start border-4 border-secondary"><div class="card-body">
+  <div class="small text-muted">{{ title }}</div><div class="fs-4 fw-semibold">{{ value }}</div>
+  {% if sub %}<div class="small text-muted">{{ sub }}</div>{% endif %}
+</div></div></div>
+{% endmacro %}
+{% block content %}
+<h1 class="h4 mb-3">Dashboard</h1>
+<div class="row g-3 mb-3">
+  {{ card("Total Material (aktif)", d.total_material) }}
+  {{ card("Total Stok (per satuan)", d.stock_text, "Satuan berbeda tidak dijumlahkan") }}
+  {{ card("Low Stock", d.low, None) }}
+  {{ card("Out of Stock", d.out, None) }}
+  {{ card("Barang Masuk bulan " ~ d.month_label, d.in_count ~ " transaksi", d.in_text) }}
+  {% if d.show_out %}{{ card("Barang Keluar bulan " ~ d.month_label, d.out_count ~ " transaksi", d.out_text) }}{% endif %}
+</div>
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h6 m-0">Stock Movement — 30 hari terakhir</h2>
+    <select id="unit-select" class="form-select form-select-sm w-auto"></select>
+  </div>
+  <div style="height:280px"><canvas id="chart"></canvas></div>
+  <div id="chart-empty" class="text-muted small d-none">Belum ada pergerakan pada 30 hari terakhir.</div>
+</div></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h6">Transaksi Terbaru</h2>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <thead><tr><th>No. transaksi</th><th>Jenis</th><th>Tanggal</th><th>Supplier / Dept.</th></tr></thead>
+      <tbody>{% for r in d.recent %}<tr>
+        <td><a href="{{ url_for('incoming.detail' if r.doc == 'RECEIPT' else 'outgoing.detail', id=r.id) }}">{{ r.number }}</a></td>
+        <td>{{ kinds[r.kind] }}</td><td>{{ r.date|dt }}</td><td>{{ r.party or '-' }}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-muted text-center py-3">Belum ada transaksi terkonfirmasi.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h6">Material Perlu Perhatian</h2>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Material</th><th class="text-end">Stok</th><th class="text-end">Min.</th><th>Status</th></tr></thead>
+      <tbody>{% for a in d.attention %}<tr><td>{{ a.code }} — {{ a.name }}</td>
+        <td class="text-end">{{ a.stock }} {{ a.unit }}</td><td class="text-end">{{ a.min }}</td>
+        <td><span class="badge text-bg-{{ 'danger' if a.status == 'Out of Stock' else 'warning' }}">{{ a.status }}</span></td></tr>
+      {% else %}<tr><td colspan="4" class="text-muted text-center py-3">Semua stok dalam kondisi normal.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const data = {{ d.chart|tojson }};
+  const select = document.getElementById('unit-select');
+  if (!data.order.length) {
+    select.classList.add('d-none'); document.getElementById('chart').classList.add('d-none');
+    document.getElementById('chart-empty').classList.remove('d-none'); return;
+  }
+  data.order.forEach(u => select.add(new Option('Satuan: ' + u, u)));
+  const datasets = u => {
+    const ds = [{label: 'Masuk', data: data.units[u].in, backgroundColor: '#198754'}];
+    if (data.show_out) ds.push({label: 'Keluar', data: data.units[u].out, backgroundColor: '#dc3545'});
+    return ds;
+  };
+  const chart = new Chart(document.getElementById('chart'), {
+    type: 'bar', data: {labels: data.labels, datasets: datasets(data.order[0])},
+    options: {responsive: true, maintainAspectRatio: false, scales: {y: {beginAtZero: true}}}
+  });
+  select.onchange = () => { chart.data.datasets = datasets(select.value); chart.update(); };
+})();
+</script>
+{% endblock %}
